@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: orchestrator_db
+    restart: always
+    environment:
+      POSTGRES_DB: ${DB_NAME:-orchestrator_db}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - payment_network
+
+  # Phase 2 Preview: LocalStack for AWS Serverless Orchestration
+  # localstack:
+  #   image: localstack/localstack:latest
+  #   container_name: orchestrator_localstack
+  #   ports:
+  #     - "4566:4566"            # LocalStack Gateway
+  #     - "4510-4559:4510-4559"  # External services port range
+  #   environment:
+  #     - SERVICES=stepfunctions,sqs,lambda,apigateway
+  #     - DEBUG=1
+  #     - DOCKER_HOST=unix:///var/run/docker.sock
+  #   volumes:
+  #     - "${LOCALSTACK_VOLUME_DIR:-./volume}:/var/lib/localstack"
+  #     - "/var/run/docker.sock:/var/run/docker.sock"
+  #   networks:
+  #     - payment_network
+
+networks:
+  payment_network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+

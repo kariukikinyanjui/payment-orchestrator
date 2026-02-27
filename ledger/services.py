@@ -4,13 +4,18 @@ from django.core.exceptions import ValidationError
 from .models import Account, Transaction, LedgerEntry
 
 
-def record_transaction(referance: str, description: str, postings: list[dict], status: str = Transaction.Status.PENDING) -> Transaction:
+def record_transaction(reference: str, description: str, postings: list[dict], status: str = Transaction.Status.PENDING) -> Transaction:
     """
     Safely records a financial transaction.
     `postings` is a list of dicts: [{'account'; Account, 'amount': Decimal}, ...]
     """
     # Validate Double-Entry Rule before hitting the DB
-    total = sum(item['amount'] for item in postings)
+    total = Decimal('0.00')
+    for item in postings:
+        if item['amount'] == Decimal('0.00'):
+            raise ValidationError("Ledger entry amount cannot be zero.")
+        total += item['amount']
+
     if total != Decimal('0.00'):
         raise ValidationError(f"Transaction postings must sum to zero. Current sum: {total}")
 
@@ -19,7 +24,7 @@ def record_transaction(referance: str, description: str, postings: list[dict], s
 
         # Create the parent Transaction record
         tx = Transaction.objects.create(
-            reference=referance,
+            reference=reference,
             description=description,
             status=status
         )

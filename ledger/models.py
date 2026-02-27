@@ -61,6 +61,7 @@ class LedgerEntry(models.Model):
     """
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     transaction = models.ForeignKey(Transaction, on_delete=models.PROTECT, related_name='entries')
+    account = models.ForeignKey(Account, on_delete=models.PROTECT, related_name='entries', null=True)
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     created_at = models.DateTimeField(auto_now_add=True)
 
